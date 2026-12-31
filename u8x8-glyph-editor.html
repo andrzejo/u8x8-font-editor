@@ -506,16 +506,19 @@
 
             const undo = () => {
                 const element = undoElements.pop();
-                element && element.forEach(e => {
+                if (!element) return;
+                element.forEach(e => {
                     select(e.x, e.y, e.value);
-                })
+                });
                 updateUndo();
                 calcIcon();
             }
 
             $(".undo i").click(undo);
-            $(document).keypress((e) => {
-                if (e.key === "z" && (e.ctrlKey || e.metaKey)) {
+            $(document).keydown((e) => {
+                if (e.key === "z" && (e.ctrlKey || e.metaKey) && !e.shiftKey
+                    && e.target.id !== "code" && undoElements.length > 0) {
+                    e.preventDefault();
                     undo();
                 }
             });
@@ -542,8 +545,10 @@
                 const undoElement = [];
                 for (let x = 0; x < fontSizeX; x++) {
                     for (let y = 0; y < fontSizeY; y++) {
-                        undoElement.push({x, y, value: getMatrixValue(x, y)});
-                        select(x, y, false);
+                        if (getMatrixValue(x, y)) {
+                            undoElement.push({x, y, value: true});
+                            select(x, y, false);
+                        }
                     }
                 }
                 pushUndo(undoElement);
